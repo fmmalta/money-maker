@@ -101,6 +101,30 @@ async function seed() {
     })
     .onConflictDoNothing({ target: schema.tenants.slug });
 
+  // Seed event types for dev tenant
+  console.log("Seeding event types for dev tenant...");
+  const devTenantRows = await db
+    .select({ id: schema.tenants.id })
+    .from(schema.tenants)
+    .where(sql`slug = 'dev-tenant'`)
+    .limit(1);
+
+  if (devTenantRows.length > 0) {
+    const devTenantId = devTenantRows[0].id;
+    const eventTypes = [
+      "purchase_approved", "purchase_pending", "cart_abandoned",
+      "canceled", "refunded", "chargeback",
+      "lead_captured", "checkout_initiated",
+    ];
+    for (const et of eventTypes) {
+      await db.execute(
+        sql`INSERT INTO crm.event_types (tenant_id, event_type, description)
+            VALUES (${devTenantId}, ${et}, ${et.replace(/_/g, " ")})
+            ON CONFLICT DO NOTHING`,
+      );
+    }
+  }
+
   console.log("Seed complete.");
   await pool.end();
 }
