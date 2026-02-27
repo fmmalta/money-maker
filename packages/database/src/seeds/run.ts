@@ -162,9 +162,7 @@ async function seed() {
         sem_interesse:
           "https://functions-api.clint.digital/endpoints/integration/webhook/c6a5b56d-f1a1-4d69-9a6e-78b972ad2b6c",
       },
-      discordServerId: "1457703640159617280",
-      discordChannelId: "1474139373405605929",
-      ***REMOVED***,
+      discordErrorChannelId: "1451627986401890538",
       vkPixelUrl: "https://pixel.vkdigital.com.br/lead/webhook",
       vkLaunchId: "J8Int7NjJzvVQCo5CKLO",
       defaultCampaignId: null,
@@ -185,6 +183,69 @@ async function seed() {
       await db.execute(
         sql`INSERT INTO crm.event_types (tenant_id, event_type, description)
             VALUES (${tassinaryId}, ${et}, ${et.replace(/_/g, " ")})
+            ON CONFLICT DO NOTHING`,
+      );
+    }
+  }
+
+  // Seed MCM tenant
+  console.log("Seeding MCM tenant...");
+  await db
+    .insert(schema.tenants)
+    .values({
+      slug: "mcm",
+      name: "Milhas com Matheus - Mapa da Passagem Barata",
+      isActive: true,
+      paymentPlatform: "hotmart",
+      paymentWebhookSecret:
+        "VfypMd4CzuShbciriBntq3rL4N184M61075edf-0804-4a7f-8909-c200c64329f5",
+      hasClint: false,
+      hasMailchimp: false,
+      hasNewsletter: false,
+      hasVk: false,
+      hasAsaas: false,
+      hasContaAzul: false,
+      hasMetaDailyMetrics: false,
+      hasManychat: true,
+      hasCartRecovery: true,
+      metaPixelId: "2101087353760959",
+      metaAccessToken:
+        "EAAVzx7p1TPQBQHyFxzkbR38ZBbJxW3L9m6uEO6sZAwD7YZBRANqCc4rZCwdC60a3VMw5ckvIWKtcNABBShLcF90CZBpcem4PS9ojzCEltEM4G8KgaBJoEVRCjBTrL8YqDZAybt3ZBaJUPKKeEfArGLXBuZBdNG64ZCaNlyYplE4hzoFoTiCjopKqvA10BfeDV19vG7QZDZD",
+      discordErrorChannelId: "1451627986401890538",
+      clientDiscordServerId: "1422464704827363391",
+      clientDiscordBotToken: "PLACEHOLDER_CHANGE_ME",
+      clientDiscordChannels: {
+        comercial: "1452292722433196082",
+        automations_reports: "1451627986401890538",
+        sales: "1424828905730084864",
+        black25_comercial: "1443772064568971465",
+      },
+      manychatApiToken: "3187096:6f8991f3c719a1737344f70628e47134",
+      manychatCustomFieldId: "13816053",
+      manychatFlows: {
+        cart_recovery: "content20251220232612_720666",
+        purchase_onboarding: "content20251221123709_539641",
+      },
+      hotmartCheckoutUrl:
+        "https://pay.hotmart.com/X100679755B?off=o53w06yt&checkoutMode=10",
+      defaultCampaignId: null,
+    })
+    .onConflictDoNothing({ target: schema.tenants.slug });
+
+  // Seed event types for MCM tenant
+  console.log("Seeding event types for MCM tenant...");
+  const mcmRows = await db
+    .select({ id: schema.tenants.id })
+    .from(schema.tenants)
+    .where(sql`slug = 'mcm'`)
+    .limit(1);
+
+  if (mcmRows.length > 0) {
+    const mcmId = mcmRows[0].id;
+    for (const et of standardEventTypes) {
+      await db.execute(
+        sql`INSERT INTO crm.event_types (tenant_id, event_type, description)
+            VALUES (${mcmId}, ${et}, ${et.replace(/_/g, " ")})
             ON CONFLICT DO NOTHING`,
       );
     }
