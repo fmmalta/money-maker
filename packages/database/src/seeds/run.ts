@@ -101,6 +101,13 @@ async function seed() {
     })
     .onConflictDoNothing({ target: schema.tenants.slug });
 
+  // Standard event types used across all tenants
+  const standardEventTypes = [
+    "purchase_approved", "purchase_pending", "cart_abandoned",
+    "canceled", "refunded", "chargeback",
+    "lead_captured", "checkout_initiated",
+  ];
+
   // Seed event types for dev tenant
   console.log("Seeding event types for dev tenant...");
   const devTenantRows = await db
@@ -111,15 +118,73 @@ async function seed() {
 
   if (devTenantRows.length > 0) {
     const devTenantId = devTenantRows[0].id;
-    const eventTypes = [
-      "purchase_approved", "purchase_pending", "cart_abandoned",
-      "canceled", "refunded", "chargeback",
-      "lead_captured", "checkout_initiated",
-    ];
-    for (const et of eventTypes) {
+    for (const et of standardEventTypes) {
       await db.execute(
         sql`INSERT INTO crm.event_types (tenant_id, event_type, description)
             VALUES (${devTenantId}, ${et}, ${et.replace(/_/g, " ")})
+            ON CONFLICT DO NOTHING`,
+      );
+    }
+  }
+
+  // Seed Tassinary tenant
+  console.log("Seeding Tassinary tenant...");
+  await db
+    .insert(schema.tenants)
+    .values({
+      slug: "tassinary",
+      name: "Instituto Joao Tassinary",
+      isActive: true,
+      paymentPlatform: "greenn",
+      hasClint: true,
+      hasMailchimp: false,
+      hasNewsletter: false,
+      hasVk: true,
+      hasAsaas: false,
+      hasContaAzul: false,
+      hasMetaDailyMetrics: false,
+      hasManychat: false,
+      metaPixelId: "4323943877933202",
+      metaAccessToken: "EAAT2ZB1vaCoEBQoRU6s4A8lfxc92Tnbyfspkmgorj7yDxbNy3MMuGYMVSSGcqqMihZBE8B5w4GUhFUxSGq1p5OlInQwpSZCzmX966PxdTJCHKpmpXKZCnWGHVY5ouzc8cm0z0AQtzdFm870RJiq9qZBvoEeGKtScA7TIWLY49ZCZBzoIPBdgA0ohtkFLPJK",
+      clintPurchaseUrl:
+        "https://functions-api.clint.digital/endpoints/integration/webhook/7e2a333a-c74c-426b-baf4-24164c5d0a36",
+      clintCartUrl:
+        "https://functions-api.clint.digital/endpoints/integration/webhook/786543b9-0f50-4713-8d89-326e27ad93b5",
+      clintCanceledUrl:
+        "https://functions-api.clint.digital/endpoints/integration/webhook/8774554c-ec92-4f31-bf2f-56f07943b075",
+      clintRefundedUrl:
+        "https://functions-api.clint.digital/endpoints/integration/webhook/78c312ed-fd66-4db3-a62d-61de2c8de0fa",
+      clintLeadUrls: {
+        ja_atuo:
+          "https://functions-api.clint.digital/endpoints/integration/webhook/faaee960-efe8-4713-9729-39a41d1a3a50",
+        tenho_interesse:
+          "https://functions-api.clint.digital/endpoints/integration/webhook/198b694e-668c-4bd5-bcf1-afbe6095a80f",
+        sem_interesse:
+          "https://functions-api.clint.digital/endpoints/integration/webhook/c6a5b56d-f1a1-4d69-9a6e-78b972ad2b6c",
+      },
+      discordServerId: "1457703640159617280",
+      discordChannelId: "1474139373405605929",
+      ***REMOVED***,
+      vkPixelUrl: "https://pixel.vkdigital.com.br/lead/webhook",
+      vkLaunchId: "J8Int7NjJzvVQCo5CKLO",
+      defaultCampaignId: null,
+    })
+    .onConflictDoNothing({ target: schema.tenants.slug });
+
+  // Seed event types for Tassinary tenant
+  console.log("Seeding event types for Tassinary tenant...");
+  const tassinaryRows = await db
+    .select({ id: schema.tenants.id })
+    .from(schema.tenants)
+    .where(sql`slug = 'tassinary'`)
+    .limit(1);
+
+  if (tassinaryRows.length > 0) {
+    const tassinaryId = tassinaryRows[0].id;
+    for (const et of standardEventTypes) {
+      await db.execute(
+        sql`INSERT INTO crm.event_types (tenant_id, event_type, description)
+            VALUES (${tassinaryId}, ${et}, ${et.replace(/_/g, " ")})
             ON CONFLICT DO NOTHING`,
       );
     }
