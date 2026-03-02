@@ -229,11 +229,8 @@ async function seed() {
       hotmartCheckoutUrl:
         "https://pay.hotmart.com/X100679755B?off=o53w06yt&checkoutMode=10",
       defaultCampaignId: null,
-      // Hook workflow IDs are environment-specific — update after pnpm sync:import
-      hooks: {
-        post_lead_capture: "REPLACE_WITH_LOCAL_HOOK_ID",
-        post_payment: "REPLACE_WITH_LOCAL_HOOK_ID",
-      },
+      // Hook workflow IDs are environment-specific — configure via SQL after pnpm sync:import
+      hooks: null,
     })
     .onConflictDoNothing({ target: schema.tenants.slug });
 
