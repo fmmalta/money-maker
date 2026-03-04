@@ -256,6 +256,49 @@ async function seed() {
     }
   }
 
+  console.log("Seeding provisioning templates...");
+  const templates: schema.NewProvisioningTemplate[] = [
+    {
+      name: "Minimal",
+      slug: "minimal",
+      metadataDefaults: {
+        theme: "default",
+        features: ["basic"],
+        settings: {}
+      }
+    },
+    {
+      name: "E-commerce",
+      slug: "ecommerce",
+      metadataDefaults: {
+        theme: "modern",
+        features: ["cart", "payments", "inventory"],
+        settings: {
+          currency: "BRL",
+          taxIncluded: true
+        }
+      }
+    },
+    {
+      name: "Education Platform",
+      slug: "education",
+      metadataDefaults: {
+        theme: "academic",
+        features: ["courses", "students", "certificates"],
+        settings: {
+          dripContent: true,
+          certificates: true
+        }
+      }
+    }
+  ];
+  for (const template of templates) {
+    await db
+      .insert(schema.provisioningTemplates)
+      .values(template)
+      .onConflictDoNothing({ target: schema.provisioningTemplates.slug });
+  }
+
   console.log("Seed complete.");
   await pool.end();
 }
