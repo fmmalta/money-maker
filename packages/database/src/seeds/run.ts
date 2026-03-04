@@ -108,7 +108,9 @@ async function seed() {
     "lead_captured", "checkout_initiated",
     // Sub-workflow event tracking
     "asaas_charge_created", "asaas_installment_created", "asaas_subscription_created",
+    "asaas_payment_received",
     "zapsign_document_created", "zapsign_document_signed", "form_response_saved",
+    "conta_azul_receivable_created", "conta_azul_payment_reconciled",
   ];
 
   // Seed event types for dev tenant
