@@ -16,7 +16,7 @@ interface TenantSeedConfig {
 const STANDARD_EVENT_TYPES = [
   "purchase_approved", "purchase_pending", "cart_abandoned",
   "canceled", "refunded", "chargeback",
-  "lead_captured", "checkout_initiated",
+  "lead_captured", "lead_qualified", "checkout_initiated",
   "asaas_charge_created", "asaas_installment_created", "asaas_subscription_created",
   "asaas_payment_received",
   "zapsign_document_created", "zapsign_document_signed", "form_response_saved",
