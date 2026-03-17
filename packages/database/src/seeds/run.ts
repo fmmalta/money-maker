@@ -14,13 +14,24 @@ interface TenantSeedConfig {
 }
 
 const STANDARD_EVENT_TYPES = [
-  "purchase_approved", "purchase_pending", "cart_abandoned",
-  "canceled", "refunded", "chargeback",
-  "lead_captured", "lead_qualified", "checkout_initiated",
-  "asaas_charge_created", "asaas_installment_created", "asaas_subscription_created",
+  "purchase_approved",
+  "purchase_pending",
+  "cart_abandoned",
+  "canceled",
+  "refunded",
+  "chargeback",
+  "lead_captured",
+  "lead_qualified",
+  "checkout_initiated",
+  "asaas_charge_created",
+  "asaas_installment_created",
+  "asaas_subscription_created",
   "asaas_payment_received",
-  "zapsign_document_created", "zapsign_document_signed", "form_response_saved",
-  "conta_azul_receivable_created", "conta_azul_payment_reconciled",
+  "zapsign_document_created",
+  "zapsign_document_signed",
+  "form_response_saved",
+  "conta_azul_receivable_created",
+  "conta_azul_payment_reconciled",
 ];
 
 function loadTenantConfig(): TenantSeedConfig | null {
@@ -33,10 +44,7 @@ function loadTenantConfig(): TenantSeedConfig | null {
   return JSON.parse(readFileSync(configPath, "utf-8")) as TenantSeedConfig;
 }
 
-async function seedEventTypes(
-  db: ReturnType<typeof drizzle>,
-  tenantSlug: string,
-) {
+async function seedEventTypes(db: ReturnType<typeof drizzle>, tenantSlug: string) {
   const rows = await db
     .select({ id: schema.tenants.id })
     .from(schema.tenants)
@@ -182,8 +190,8 @@ async function seed() {
       metadataDefaults: {
         theme: "default",
         features: ["basic"],
-        settings: {}
-      }
+        settings: {},
+      },
     },
     {
       name: "E-commerce",
@@ -193,9 +201,9 @@ async function seed() {
         features: ["cart", "payments", "inventory"],
         settings: {
           currency: "BRL",
-          taxIncluded: true
-        }
-      }
+          taxIncluded: true,
+        },
+      },
     },
     {
       name: "Education Platform",
@@ -205,10 +213,10 @@ async function seed() {
         features: ["courses", "students", "certificates"],
         settings: {
           dripContent: true,
-          certificates: true
-        }
-      }
-    }
+          certificates: true,
+        },
+      },
+    },
   ];
   for (const template of templates) {
     await db
